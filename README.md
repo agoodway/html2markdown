@@ -14,7 +14,7 @@ Add `html2markdown` to your list of dependencies in `mix.exs`:
 ```elixir
 def deps do
   [
-    {:html2markdown, "~> 0.3.2"}
+    {:html2markdown, "~> 0.4.0"}
   ]
 end
 ```
