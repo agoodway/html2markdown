@@ -30,6 +30,9 @@ defmodule Html2Markdown.TableConverter do
 
   alias Html2Markdown.{Converter, Options}
 
+  # The HTML spec caps colspan at 1000.
+  @max_colspan 1000
+
   @spec process_table(list(Floki.html_node()), Options.t()) :: String.t()
   def process_table(children, opts) do
     table =
@@ -50,6 +53,7 @@ defmodule Html2Markdown.TableConverter do
       other -> [other]
     end)
     |> wrap_stray_cells()
+    |> Enum.filter(&match?({"tr", _, _}, &1))
   end
 
   # Generated HTML (e.g. newsletters) sometimes puts <td>/<th> straight into a section without a
@@ -106,16 +110,7 @@ defmodule Html2Markdown.TableConverter do
         "|  |"
 
       {_, _, _} ->
-        # Every cell is kept; a cell spanning several columns repeats its content once per
-        # spanned column so the row still lines up with the header.
-        cell_contents =
-          Enum.flat_map(cells, fn
-            {_, attrs, _} = cell ->
-              List.duplicate(process_table_cell(cell, opts), get_colspan(attrs))
-
-            other ->
-              [process_table_cell(other, opts)]
-          end)
+        cell_contents = Enum.flat_map(cells, &expand_cell(&1, opts))
 
         # Add empty cells if needed to match column count
         empty_cells = List.duplicate("", max(column_count - length(cell_contents), 0))
@@ -145,6 +140,32 @@ defmodule Html2Markdown.TableConverter do
 
   defp process_table_cell(_, _), do: ""
 
+  # A spanning cell repeats its content once per spanned column so the row lines up with the
+  # header. A cell holding a nested table is written once and padded with empty cells instead,
+  # since repeating it would multiply the output at every level of nesting.
+  defp expand_cell({_, attrs, children} = cell, opts) do
+    content = process_table_cell(cell, opts)
+    span = get_colspan(attrs)
+
+    if span > 1 and contains_table?(children) do
+      [content | List.duplicate("", span - 1)]
+    else
+      List.duplicate(content, span)
+    end
+  end
+
+  defp expand_cell(other, opts), do: [process_table_cell(other, opts)]
+
+  defp contains_table?(nodes) when is_list(nodes) do
+    Enum.any?(nodes, fn
+      {"table", _, _} -> true
+      {_, _, children} -> contains_table?(children)
+      _ -> false
+    end)
+  end
+
+  defp contains_table?(_), do: false
+
   # Number of columns a row occupies, counting each cell's colspan.
   defp row_width(cells) do
     Enum.reduce(cells, 0, fn
@@ -154,13 +175,11 @@ defmodule Html2Markdown.TableConverter do
   end
 
   # Parses colspan the way browsers do: leading digits are used ("2 " and "3px" are valid), and
-  # anything that is not a positive integer ("", "abc", "0") counts as one column. Values are capped
-  # at 1000 as in the HTML spec. Malformed values occur in real-world HTML (notably email) and
-  # previously raised, failing the whole conversion.
+  # anything that is not a positive integer ("", "abc", "0") counts as one column.
   defp get_colspan(attrs) do
     with {"colspan", value} <- List.keyfind(attrs, "colspan", 0),
          {n, _rest} when n > 0 <- Integer.parse(String.trim(value)) do
-      min(n, 1000)
+      min(n, @max_colspan)
     else
       _ -> 1
     end

@@ -424,5 +424,47 @@ defmodule Html2Markdown.ConverterTest do
     test "still separates block children with blank lines" do
       assert Html2Markdown.convert("<div><p>First</p><p>Second</p></div>") == "First\n\nSecond"
     end
+
+    test "keeps a heading wrapped in center on its own line" do
+      html = "<div>Hello team,<center><h2>Weekly Update</h2></center><p>Thanks</p></div>"
+
+      assert Html2Markdown.convert(html) == "Hello team,\n\n## Weekly Update\n\nThanks"
+    end
+
+    test "keeps a list wrapped in font on its own lines" do
+      html = "<div>Intro<font><ul><li>a</li><li>b</li></ul></font>tail</div>"
+
+      assert Html2Markdown.convert(html) == "Intro\n\n- a\n- b\n\ntail"
+    end
+
+    test "keeps linked headings apart" do
+      html = ~s(<div><a href="/1"><h3>Post one</h3></a><a href="/2"><h3>Post two</h3></a></div>)
+
+      refute Html2Markdown.convert(html) =~ ~r/Post one.*Post two/
+    end
+
+    test "closes a code fence wrapped in a span" do
+      html = "<div>before<span><pre>z</pre></span>after</div>"
+
+      result = Html2Markdown.convert(html)
+
+      assert result =~ ~r/^```\nz\n```$/m
+      assert result =~ ~r/\nafter$/
+    end
+
+    test "separates address and fieldset siblings" do
+      html = "<div><address>1 Main St</address><fieldset>Field</fieldset></div>"
+
+      assert Html2Markdown.convert(html) == "1 Main St\n\nField"
+    end
+
+    test "converts a long inline run in linear time" do
+      html = "<div>" <> String.duplicate("<span>word</span>", 60_000) <> "</div>"
+
+      {micros, result} = :timer.tc(fn -> Html2Markdown.convert(html) end)
+
+      assert String.starts_with?(result, "word word")
+      assert micros < 10_000_000
+    end
   end
 end
