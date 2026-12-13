@@ -31,6 +31,14 @@ defmodule Html2Markdown.ParserTest do
       assert [{"p", [], ["Welcome to Elixir"]}] = result
     end
 
+    test "removes Outlook downlevel-revealed conditional markers but keeps their content" do
+      html =
+        "<p><![if !supportLists]><span>1.</span><![endif]> First item</p>" <>
+          "<!--[if gte mso 9]><xml>hidden</xml><![endif]-->"
+
+      assert Html2Markdown.convert(html) == "1. First item"
+    end
+
     test "removes navigation elements with default classes" do
       html = """
       <body>

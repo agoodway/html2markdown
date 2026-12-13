@@ -489,25 +489,41 @@ defmodule Html2Markdown.Converter do
 
   # Determine processing context based on children content
   defp determine_context(children, :auto) do
-    has_block_elements =
-      Enum.any?(children, fn
-        {tag, _, _} when is_binary(tag) -> ElementTypes.block_element?(tag)
-        _ -> false
-      end)
-
-    if has_block_elements, do: :block, else: :inline
+    if Enum.any?(children, &block_tag?/1), do: :block, else: :inline
   end
 
   defp determine_context(_children, context), do: context
 
-  # Process block children with proper spacing between block elements
+  # Process block children with proper spacing between block elements.
+  #
+  # Block containers often hold inline content directly rather than wrapping it in a <p>, e.g.
+  # `<div><b>From:</b> Jane Doe<br><b>Sent:</b> Monday</div>` as written by Outlook and Gmail.
+  # Consecutive inline nodes are therefore joined as one run of text, so they stay on the same
+  # line; only block-level children are separated by blank lines.
   defp process_block_children(children, opts) do
     children
     |> Enum.filter(&ElementTypes.content_node?/1)
-    |> Enum.map(&process_node_to_iolist(&1, opts))
+    |> Enum.chunk_by(&block_node?/1)
+    |> Enum.flat_map(fn [first | _] = nodes ->
+      if block_node?(first) do
+        Enum.map(nodes, &process_node_to_iolist(&1, opts))
+      else
+        [process_inline_children(nodes, opts)]
+      end
+    end)
     |> Enum.reject(&ElementTypes.empty_content?/1)
     |> join_with_block_spacing()
   end
+
+  defp block_tag?({tag, _, _}) when is_binary(tag), do: ElementTypes.block_element?(tag)
+  defp block_tag?(_node), do: false
+
+  # A node counts as block-level when it, or anything inside it, is a block element, so an
+  # inline wrapper such as <font> or <a> around a heading, list or table keeps its own lines.
+  defp block_node?({_, _, children} = node) when is_list(children),
+    do: block_tag?(node) or Enum.any?(children, &block_node?/1)
+
+  defp block_node?(node), do: block_tag?(node)
 
   # Process inline children with smart spacing (existing logic)
   defp process_inline_children(children, opts) do
@@ -557,39 +573,54 @@ defmodule Html2Markdown.Converter do
   # Join nodes with spaces, but avoid spaces before punctuation
   defp join_with_smart_spacing([]), do: []
 
+  # Tracks whether the output so far ends in a BR placeholder rather than flattening the growing
+  # accumulator for every node, which made long inline runs quadratic.
   defp join_with_smart_spacing([first | rest]) do
-    Enum.reduce(rest, [first], fn node, acc ->
-      binary_node = IO.iodata_to_binary(node)
-      binary_acc = IO.iodata_to_binary(acc)
+    {joined, _ends_with_br} =
+      Enum.reduce(rest, {[first], ends_with_br?(first)}, fn node, {acc, acc_ends_with_br} ->
+        binary_node = IO.iodata_to_binary(node)
+        joined = smart_join(acc, node, binary_node, acc_ends_with_br)
 
-      cond do
-        # Don't add space before punctuation
-        match?(<<?., _::binary>>, binary_node) or
-          match?(<<?:, _::binary>>, binary_node) or
-          match?(<<?;, _::binary>>, binary_node) or
-          match?(<<?!, _::binary>>, binary_node) or
-          match?(<<??, _::binary>>, binary_node) or
-          match?(<<?), _::binary>>, binary_node) or
-            match?(<<?,, _::binary>>, binary_node) ->
-          [acc, node]
+        ends_with_br =
+          if binary_node == "", do: acc_ends_with_br, else: ends_with_br?(binary_node)
 
-        # Don't add space around BR placeholder
-        String.ends_with?(binary_acc, "{{BR}}{{/BR}}") ->
-          [acc, node]
+        {joined, ends_with_br}
+      end)
 
-        # Don't add space before BR placeholder
-        String.starts_with?(binary_node, "{{BR}}{{/BR}}") ->
-          [acc, node]
+    joined
+  end
 
-        # Don't add space for empty nodes
-        binary_node == "" ->
-          acc
+  defp ends_with_br?(node),
+    do: node |> IO.iodata_to_binary() |> String.ends_with?("{{BR}}{{/BR}}")
 
-        # Add space in other cases
-        true ->
-          [acc, " ", node]
-      end
-    end)
+  defp smart_join(acc, node, binary_node, acc_ends_with_br) do
+    cond do
+      # Don't add space before punctuation
+      match?(<<?., _::binary>>, binary_node) or
+        match?(<<?:, _::binary>>, binary_node) or
+        match?(<<?;, _::binary>>, binary_node) or
+        match?(<<?!, _::binary>>, binary_node) or
+        match?(<<??, _::binary>>, binary_node) or
+        match?(<<?), _::binary>>, binary_node) or
+          match?(<<?,, _::binary>>, binary_node) ->
+        [acc, node]
+
+      # Don't add space around BR placeholder
+      acc_ends_with_br ->
+        [acc, node]
+
+      # Don't add space before BR placeholder
+      String.starts_with?(binary_node, "{{BR}}{{/BR}}") ->
+        [acc, node]
+
+      # Don't add space for empty nodes
+      binary_node == "" ->
+        acc
+
+      # Add space in other cases
+      true ->
+        [acc, " ", node]
+    end
   end
 
   defp normalize_whitespace(text) do

@@ -415,4 +415,100 @@ defmodule Html2Markdown.TableConverterTest do
       assert String.contains?(result, "| `:text` | string | text | text |")
     end
   end
+
+  describe "colspan" do
+    test "keeps the cells after a spanning first cell" do
+      html = ~s(<table><tr><th colspan="2">Port</th><td colspan="3">Rotterdam</td></tr></table>)
+
+      assert Html2Markdown.convert(html) ==
+               "| Port | Port | Rotterdam | Rotterdam | Rotterdam |"
+    end
+
+    test "expands a spanning cell in the middle of a row" do
+      html = ~s(<table><tr><td>A</td><td colspan="2">B</td><td>C</td></tr></table>)
+
+      assert Html2Markdown.convert(html) == "| A | B | B | C |"
+    end
+
+    test "treats malformed colspan values as browsers do instead of raising" do
+      html =
+        ~s(<table><tr><td colspan="2 ">A</td></tr>) <>
+          ~s(<tr><td colspan="">B</td><td colspan="abc">C</td></tr></table>)
+
+      assert Html2Markdown.convert(html) == "| A | A |\n| B | C |"
+
+      html = ~s(<table><tr><td colspan="0">A</td><td colspan="3px">B</td></tr></table>)
+
+      assert Html2Markdown.convert(html) == "| A | B | B | B |"
+    end
+  end
+
+  describe "table sections" do
+    test "keeps rows placed directly after a thead" do
+      html =
+        "<table><thead><tr><th>Name</th></tr></thead>" <>
+          "<tr><td>Alice</td></tr><tr><td>Bob</td></tr></table>"
+
+      assert Html2Markdown.convert(html) == "| Name |\n| --- |\n| Alice |\n| Bob |"
+    end
+
+    test "keeps cells placed in a thead without a tr" do
+      html = "<table><thead><td>Report</td></thead><tr><td>Body text</td></tr></table>"
+
+      assert Html2Markdown.convert(html) == "| Report |\n| Body text |"
+    end
+
+    test "keeps tfoot rows" do
+      html =
+        "<table><tbody><tr><td>Row</td></tr></tbody>" <>
+          "<tfoot><tr><td>Total</td></tr></tfoot></table>"
+
+      assert Html2Markdown.convert(html) == "| Row |\n| Total |"
+    end
+
+    test "ignores a caption before the thead" do
+      html =
+        "<table><caption>Scores</caption>" <>
+          "<thead><tr><th>Name</th><th>Pts</th></tr></thead>" <>
+          "<tbody><tr><td>Alice</td><td>10</td></tr></tbody></table>"
+
+      assert Html2Markdown.convert(html) == "| Name | Pts |\n| --- | --- |\n| Alice | 10 |"
+    end
+
+    test "ignores a colgroup before the thead" do
+      html =
+        "<table><colgroup><col><col></colgroup>" <>
+          "<thead><tr><th>Name</th><th>Qty</th></tr></thead>" <>
+          "<tbody><tr><td>A</td><td>1</td></tr></tbody></table>"
+
+      assert Html2Markdown.convert(html) == "| Name | Qty |\n| --- | --- |\n| A | 1 |"
+    end
+
+    test "ignores a colgroup before a tbody without a thead" do
+      html =
+        "<table><colgroup><col><col></colgroup>" <>
+          "<tbody><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></tbody></table>"
+
+      assert Html2Markdown.convert(html) == "| 1 | 2 |\n| 3 | 4 |"
+    end
+  end
+
+  describe "colspan with nested tables" do
+    test "does not repeat a nested table once per spanned column" do
+      wrap = fn inner -> ~s(<table><tr><td>X</td><td colspan="10">#{inner}</td></tr></table>) end
+      html = Enum.reduce(1..4, "Y", fn _, acc -> wrap.(acc) end)
+
+      result = Html2Markdown.convert(html)
+
+      # Only the innermost plain-text cell repeats across its 10 columns; the tables wrapping it
+      # are written once, so output grows linearly with nesting instead of 10^depth.
+      assert result |> String.graphemes() |> Enum.count(&(&1 == "Y")) == 10
+    end
+
+    test "still repeats plain content across spanned columns" do
+      html = ~s(<table><tr><td colspan="2">A</td><td>B</td></tr></table>)
+
+      assert Html2Markdown.convert(html) == "| A | A | B |"
+    end
+  end
 end

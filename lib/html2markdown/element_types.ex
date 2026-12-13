@@ -12,6 +12,7 @@ defmodule Html2Markdown.ElementTypes do
     table tr td th thead tbody tfoot
     dl dt dd figure figcaption
     details summary
+    address center fieldset form hgroup
   ]
 
   @inline_elements ~w[

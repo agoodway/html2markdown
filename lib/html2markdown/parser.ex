@@ -42,7 +42,18 @@ defmodule Html2Markdown.Parser do
 
     # Preserve whitespace in code blocks by replacing whitespace spans
     # with placeholders that won't be stripped by Floki
-    preserve_code_whitespace(content)
+    content
+    |> strip_conditional_markers()
+    |> preserve_code_whitespace()
+  end
+
+  # Outlook and Word wrap fallback content in "downlevel-revealed" conditional comments, e.g.
+  # `<![if !supportLists]>·<![endif]>` around list bullets. Floki keeps these markers as literal
+  # text, so they are removed here. The content between them is kept, since that is what
+  # browsers display. Ordinary `<!--[if ...]>...<![endif]-->` comments are untouched and are
+  # dropped later as comments.
+  defp strip_conditional_markers(content) do
+    String.replace(content, ~r/<!\[(?:if\b[^\]]*|endif)\]>/i, "")
   end
 
   # Replace whitespace-only spans in code blocks with placeholders

@@ -7,18 +7,8 @@
 Programming language running on the Erlang virtual machine
 
 
-| [![](//upload.wikimedia.org/wikipedia/en/thumb/9/99/Question_book-new.svg/60px-Question_book-new.svg.png)](/wiki/File:Question_book-new.svg) | This article
-
-**relies excessively on [references](/wiki/Wikipedia:Verifiability) to [primary sources](/wiki/Wikipedia:No_original_research#Primary,_secondary_and_tertiary_sources)**
-
-.
-
-Please improve this article by adding [secondary or tertiary sources](/wiki/Wikipedia:No_original_research#Primary,_secondary_and_tertiary_sources).  
-*Find sources:* ["Elixir" programming language](https://www.google.com/search?as_eq=wikipedia&q=%22Elixir%22+programming+language) – [news](https://www.google.com/search?tbm=nws&q=%22Elixir%22+programming+language+-wikipedia&tbs=ar:1) **·** [newspapers](https://www.google.com/search?&q=%22Elixir%22+programming+language&tbs=bkt:s&tbm=bks) **·** [books](https://www.google.com/search?tbs=bks:1&q=%22Elixir%22+programming+language+-wikipedia) **·** [scholar](https://scholar.google.com/scholar?q=%22Elixir%22+programming+language) **·** [JSTOR](https://www.jstor.org/action/doBasicSearch?Query=%22Elixir%22+programming+language&acc=on&wc=on)
-
-*( June 2023)*
-
-*( [Learn how and when to remove this message](/wiki/Help:Maintenance_template_removal))* |
+| [![](//upload.wikimedia.org/wikipedia/en/thumb/9/99/Question_book-new.svg/60px-Question_book-new.svg.png)](/wiki/File:Question_book-new.svg) | This article **relies excessively on [references](/wiki/Wikipedia:Verifiability) to [primary sources](/wiki/Wikipedia:No_original_research#Primary,_secondary_and_tertiary_sources)**. Please improve this article by adding [secondary or tertiary sources](/wiki/Wikipedia:No_original_research#Primary,_secondary_and_tertiary_sources).  
+*Find sources:* ["Elixir" programming language](https://www.google.com/search?as_eq=wikipedia&q=%22Elixir%22+programming+language) – [news](https://www.google.com/search?tbm=nws&q=%22Elixir%22+programming+language+-wikipedia&tbs=ar:1) **·** [newspapers](https://www.google.com/search?&q=%22Elixir%22+programming+language&tbs=bkt:s&tbm=bks) **·** [books](https://www.google.com/search?tbs=bks:1&q=%22Elixir%22+programming+language+-wikipedia) **·** [scholar](https://scholar.google.com/scholar?q=%22Elixir%22+programming+language) **·** [JSTOR](https://www.jstor.org/action/doBasicSearch?Query=%22Elixir%22+programming+language&acc=on&wc=on) *( June 2023)* *( [Learn how and when to remove this message](/wiki/Help:Maintenance_template_removal))* |
 
 
 
@@ -29,17 +19,7 @@ Please improve this article by adding [secondary or tertiary sources](/wiki/Wiki
 | [Designed by](/wiki/Software_design) | José Valim |
 | First appeared | 2012; 13 years ago ( 2012) |
 |  |  |
-| [Stable release](/wiki/Software_release_life_cycle) | 1.18.4
-
-<sup>[[ 1 ]](#cite_note-wikidata-38d73dbc67fe379aec44b4c951a0b1d72113a0cd-v18-1)</sup>
-
-[![Edit this on Wikidata](//upload.wikimedia.org/wikipedia/en/thumb/8/8a/OOjs_UI_icon_edit-ltr-progressive.svg/20px-OOjs_UI_icon_edit-ltr-progressive.svg.png)](https://www.wikidata.org/wiki/Q5362035?uselang=en#P348)
-
-/ 21 May 2025
-
-; 59 days ago
-
-( 21 May 2025) |
+| [Stable release](/wiki/Software_release_life_cycle) | 1.18.4 <sup>[[ 1 ]](#cite_note-wikidata-38d73dbc67fe379aec44b4c951a0b1d72113a0cd-v18-1)</sup> [![Edit this on Wikidata](//upload.wikimedia.org/wikipedia/en/thumb/8/8a/OOjs_UI_icon_edit-ltr-progressive.svg/20px-OOjs_UI_icon_edit-ltr-progressive.svg.png)](https://www.wikidata.org/wiki/Q5362035?uselang=en#P348) / 21 May 2025; 59 days ago ( 21 May 2025) |
 |  |  |
 | [Typing discipline](/wiki/Type_system) | [dynamic](/wiki/Type_system), [strong](/wiki/Strong_typing) |
 | [Platform](/wiki/Computing_platform) | [Erlang](/wiki/Erlang_(programming_language)) |
@@ -201,9 +181,7 @@ task = Task.async fn -> perform_complex_action() endother_time_consuming_action(
 - *Simon St. Laurent; J. Eisenberg (December 22, 2016). *Introducing Elixir: Getting Started in Functional Programming 2nd Edition*. [O'Reilly Media](/wiki/O%27Reilly_Media). [ISBN](/wiki/ISBN_(identifier)) [978-1491956779](/wiki/Special:BookSources/978-1491956779).*
 - *Sasa Juric (January 12, 2019). *Elixir in Action 2nd Edition*. [Manning Publications](/wiki/Manning_Publications). [ISBN](/wiki/ISBN_(identifier)) [978-1617295027](/wiki/Special:BookSources/978-1617295027).*
 
-[Categories](/wiki/Help:Category)
-
-:
+[Categories](/wiki/Help:Category):
 
 - [Concurrent programming languages](/wiki/Category:Concurrent_programming_languages)
 - [Functional languages](/wiki/Category:Functional_languages)
@@ -224,18 +202,6 @@ Hidden categories:
 
 Elixir (programming language)
 
-[#](#)
-
-[#](#)
-
-[#](#)
-
-[#](#)
-
-[#](#)
-
-[#](#)
-
-[#](#)
+[#](#) [#](#) [#](#) [#](#) [#](#) [#](#) [#](#)
 
 [Add topic](#)
